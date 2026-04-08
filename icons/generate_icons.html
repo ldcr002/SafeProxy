@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeProxy 图标生成器</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { color: #667eea; }
+    .canvas-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 30px 0;
+    }
+    .canvas-box {
+      text-align: center;
+    }
+    canvas {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #f5f5f5;
+    }
+    .size-label {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #666;
+    }
+    .btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    .btn:hover { background: #5a6fd6; }
+    .instructions {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: left;
+      margin-top: 30px;
+    }
+    .instructions h3 { margin-top: 0; }
+    .instructions ol { padding-left: 20px; }
+    .instructions li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <h1>🔒 SafeProxy 图标生成器</h1>
+  <p>点击下方按钮生成图标，然后右键保存到 icons 文件夹</p>
+  
+  <div class="canvas-container">
+    <div class="canvas-box">
+      <canvas id="canvas16" width="16" height="16"></canvas>
+      <div class="size-label">16x16 (icon16.png)</div>
+    </div>
+    <div class="canvas-box">
+      <canvas id="canvas32" width="32" height="32"></canvas>
+      <div class="size-label">32x32 (icon32.png)</div>
+    </div>
+    <div class="canvas-box">
+      <canvas id="canvas48" width="48" height="48"></canvas>
+      <div class="size-label">48x48 (icon48.png)</div>
+    </div>
+    <div class="canvas-box">
+      <canvas id="canvas128" width="128" height="128"></canvas>
+      <div class="size-label">128x128 (icon128.png)</div>
+    </div>
+  </div>
+  
+  <div>
+    <button class="btn" onclick="drawIcons()">🎨 生成图标</button>
+    <button class="btn" onclick="downloadAll()">💾 下载所有图标</button>
+  </div>
+
+  <div class="instructions">
+    <h3>📖 使用说明</h3>
+    <ol>
+      <li>点击"生成图标"按钮预览图标</li>
+      <li>右键点击每个图标，选择"图片另存为..."</li>
+      <li>保存到 proxy-manager/icons/ 文件夹，使用对应的文件名：
+        <ul>
+          <li>16x16 → <strong>icon16.png</strong></li>
+          <li>32x32 → <strong>icon32.png</strong></li>
+          <li>48x48 → <strong>icon48.png</strong></li>
+          <li>128x128 → <strong>icon128.png</strong></li>
+        </ul>
+      </li>
+      <li>或使用"下载所有图标"按钮批量下载</li>
+    </ol>
+  </div>
+
+  <script>
+    function drawIcons() {
+      const sizes = [16, 32, 48, 128];
+      
+      sizes.forEach(size => {
+        const canvas = document.getElementById('canvas' + size);
+        const ctx = canvas.getContext('2d');
+        
+        // 清空画布
+        ctx.clearRect(0, 0, size, size);
+        
+        // 绘制渐变背景
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, '#667eea');
+        gradient.addColorStop(1, '#764ba2');
+        
+        // 圆角矩形背景
+        const radius = size * 0.2;
+        ctx.fillStyle = gradient;
+        roundRect(ctx, 0, 0, size, size, radius);
+        ctx.fill();
+        
+        // 绘制锁图标
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${size * 0.55}px -apple-system, sans-serif`;
+        ctx.fillText('🔒', size / 2, size / 2);
+        
+        // 添加边框
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = Math.max(1, size * 0.03);
+        roundRect(ctx, ctx.lineWidth/2, ctx.lineWidth/2, size - ctx.lineWidth, size - ctx.lineWidth, radius);
+        ctx.stroke();
+      });
+    }
+    
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+    
+    function downloadAll() {
+      const sizes = [16, 32, 48, 128];
+      const names = ['icon16.png', 'icon32.png', 'icon48.png', 'icon128.png'];
+      
+      sizes.forEach((size, index) => {
+        const canvas = document.getElementById('canvas' + size);
+        const link = document.createElement('a');
+        link.download = names[index];
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+    
+    // 页面加载时自动生成
+    window.onload = drawIcons;
+  </script>
+</body>
+</html>

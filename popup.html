@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeProxy</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🔒</span>
+        <span class="logo-text">SafeProxy</span>
+      </div>
+      <div class="current-status" id="currentStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">加载中...</span>
+      </div>
+    </header>
+
+    <!-- 模式列表 -->
+    <div class="profile-list" id="profileList">
+      <!-- 动态生成 -->
+    </div>
+
+    <!-- 分隔线 -->
+    <div class="divider"></div>
+
+    <!-- 底部操作 -->
+    <footer class="footer">
+      <button class="btn btn-secondary" id="addCurrentSite">
+        <span>➕</span>
+        <span>添加当前站点</span>
+      </button>
+      <button class="btn btn-primary" id="openOptions">
+        <span>⚙️</span>
+        <span>选项</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 添加规则弹窗 -->
+  <div class="modal" id="addRuleModal">
+    <div class="modal-content">
+      <h3>添加规则</h3>
+      <p class="modal-subtitle" id="currentSiteText"></p>
+      <div class="form-group">
+        <label>匹配模式</label>
+        <select id="rulePatternType">
+          <option value="hostWildcard">域名通配符 (*.example.com)</option>
+          <option value="urlWildcard">URL 通配符</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>模式</label>
+        <input type="text" id="rulePattern" placeholder="*.example.com">
+      </div>
+      <div class="form-group">
+        <label>使用代理</label>
+        <select id="ruleProfile"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelAddRule">取消</button>
+        <button class="btn btn-primary" id="confirmAddRule">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

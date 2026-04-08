@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeProxy - 选项</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">🔒</span>
+          <span class="logo-text">SafeProxy</span>
+        </div>
+        <div class="logo-subtitle">安全代理管理器</div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-section">
+          <div class="nav-title">情景模式</div>
+          <ul class="nav-list" id="profileList">
+            <!-- 动态生成 -->
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn btn-primary btn-block" id="addProfileBtn">
+            <span>➕</span>
+            <span>新建情景模式</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-text" id="exportBtn">📤 导出配置</button>
+        <button class="btn btn-text" id="importBtn">📥 导入配置</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main">
+      <!-- 欢迎页 -->
+      <div class="welcome-page" id="welcomePage">
+        <div class="welcome-content">
+          <div class="welcome-icon">🔒</div>
+          <h1>SafeProxy</h1>
+          <p>安全、开源的浏览器代理管理工具</p>
+          <div class="welcome-features">
+            <div class="feature">
+              <div class="feature-icon">🛡️</div>
+              <div class="feature-text">完全本地运行，无外部依赖</div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon">🔐</div>
+              <div class="feature-text">配置数据不上传任何服务器</div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon">⚡</div>
+              <div class="feature-text">快速切换，规则自动匹配</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="startBtn">开始使用</button>
+        </div>
+      </div>
+
+      <!-- 配置编辑页 -->
+      <div class="config-page" id="configPage" style="display: none;">
+        <header class="page-header">
+          <h2 id="pageTitle">编辑配置</h2>
+          <div class="page-actions">
+            <button class="btn btn-danger" id="deleteProfileBtn" style="display: none;">删除</button>
+            <button class="btn btn-secondary" id="cancelBtn">取消</button>
+            <button class="btn btn-primary" id="saveBtn">保存更改</button>
+          </div>
+        </header>
+
+        <div class="config-content">
+          <!-- 基本信息 -->
+          <section class="config-section">
+            <h3>基本信息</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>配置名称 <span class="required">*</span></label>
+                <input type="text" id="profileName" placeholder="例如：公司代理">
+              </div>
+              <div class="form-group">
+                <label>配置类型</label>
+                <select id="profileType">
+                  <option value="fixed">代理服务器</option>
+                  <option value="auto">自动切换</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>描述</label>
+              <input type="text" id="profileDesc" placeholder="可选的描述信息">
+            </div>
+          </section>
+
+          <!-- 代理服务器配置 -->
+          <section class="config-section" id="fixedConfig">
+            <h3>代理服务器</h3>
+            
+            <!-- 单一代理 -->
+            <div class="proxy-config" id="singleProxyConfig">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>协议</label>
+                  <select id="singleScheme">
+                    <option value="http">HTTP</option>
+                    <option value="https">HTTPS</option>
+                    <option value="socks4">SOCKS4</option>
+                    <option value="socks5">SOCKS5</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>服务器地址</label>
+                  <input type="text" id="singleHost" placeholder="127.0.0.1">
+                </div>
+                <div class="form-group">
+                  <label>端口</label>
+                  <input type="number" id="singlePort" placeholder="8080" min="1" max="65535">
+                </div>
+              </div>
+            </div>
+
+            <!-- 旁路列表 -->
+            <div class="form-group">
+              <label>不代理的地址列表</label>
+              <textarea id="bypassList" rows="4" placeholder="每行一个地址，例如：&#10;localhost&#10;127.0.0.1&#10;*.local"></textarea>
+              <div class="form-hint">支持通配符 *，例如：*.example.com</div>
+            </div>
+          </section>
+
+          <!-- 自动切换配置 -->
+          <section class="config-section" id="autoConfig" style="display: none;">
+            <h3>切换规则</h3>
+            <div class="rules-toolbar">
+              <button class="btn btn-secondary" id="addRuleBtn">
+                <span>➕</span>
+                <span>添加规则</span>
+              </button>
+            </div>
+            <div class="rules-list" id="rulesList">
+              <!-- 动态生成 -->
+            </div>
+            <div class="rules-empty" id="rulesEmpty" style="display: none;">
+              <div class="empty-icon">📋</div>
+              <div>暂无规则，点击上方按钮添加</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 添加/编辑规则弹窗 -->
+  <div class="modal" id="ruleModal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="ruleModalTitle">添加规则</h3>
+        <button class="modal-close" id="closeRuleModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>条件类型</label>
+          <select id="ruleConditionType">
+            <option value="hostWildcard">域名通配符</option>
+            <option value="urlWildcard">URL 通配符</option>
+            <option value="hostRegex">域名正则</option>
+            <option value="urlRegex">URL 正则</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>匹配模式</label>
+          <input type="text" id="rulePattern" placeholder="*.example.com">
+          <div class="form-hint" id="patternHint">
+            使用 * 作为通配符，例如：*.google.com 匹配所有 google.com 子域名
+          </div>
+        </div>
+        <div class="form-group">
+          <label>使用代理</label>
+          <select id="ruleTargetProfile">
+            <!-- 动态填充 -->
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelRuleBtn">取消</button>
+        <button class="btn btn-primary" id="saveRuleBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建配置弹窗 -->
+  <div class="modal" id="newProfileModal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>新建情景模式</h3>
+        <button class="modal-close" id="closeNewProfileModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-types">
+          <div class="profile-type-card" data-type="fixed">
+            <div class="type-icon">🌐</div>
+            <div class="type-name">代理服务器</div>
+            <div class="type-desc">使用指定的代理服务器访问网络</div>
+          </div>
+          <div class="profile-type-card" data-type="auto">
+            <div class="type-icon">🔄</div>
+            <div class="type-name">自动切换</div>
+            <div class="type-desc">根据 URL 规则自动选择代理</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal" id="confirmModal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">确认</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">确定要执行此操作吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelConfirm">取消</button>
+        <button class="btn btn-danger" id="confirmBtn">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
